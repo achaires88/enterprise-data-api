@@ -1,5 +1,7 @@
-from fastapi import FastAPI, HTTPException
+
+from fastapi import FastAPI, HTTPException, Query
 from pydantic import BaseModel
+
 
 class SalesOrder(BaseModel):
     sales_order: str
@@ -8,13 +10,14 @@ class SalesOrder(BaseModel):
     quantity: int
     status: str
 
+
 app = FastAPI(
     title="Enterprise Data API",
     description="API for enterprise data and supply chain operations",
     version="1.0.0",
 )
 
-# Mock data: simulated SAP sales orders
+
 sales_orders = [
     {
         "sales_order": "0001200350",
@@ -52,7 +55,25 @@ def root():
 def get_sales_orders():
     return sales_orders
 
-@app.get("/sales-orders/{sales_order}", response_model=SalesOrder)
+
+# IMPORTANT: This route must be before /sales-orders/{sales_order}
+@app.get("/sales-orders/filter", response_model=list[SalesOrder])
+def filter_sales_orders(
+    min_quantity: int = Query(10, ge=1),
+):
+    filtered_orders = [
+        order
+        for order in sales_orders
+        if order["quantity"] >= min_quantity
+    ]
+
+    return filtered_orders
+
+
+@app.get(
+    "/sales-orders/{sales_order}",
+    response_model=SalesOrder,
+)
 def get_sales_order(sales_order: str):
     for order in sales_orders:
         if order["sales_order"] == sales_order:

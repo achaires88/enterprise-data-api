@@ -31,3 +31,16 @@ def test_sales_order_not_found():
 
     assert response.status_code == 404
     assert response.json()["detail"] == "Sales order 9999999999 not found"
+
+
+def test_filter_sales_orders():
+    response = client.get("/sales-orders/filter?min_quantity=25")
+
+    assert response.status_code == 200
+    assert len(response.json()) == 2
+
+
+def test_filter_sales_orders_invalid_quantity():
+    response = client.get("/sales-orders/filter?min_quantity=0")
+
+    assert response.status_code == 422
