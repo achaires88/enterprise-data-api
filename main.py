@@ -1,0 +1,64 @@
+from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel
+
+class SalesOrder(BaseModel):
+    sales_order: str
+    customer: str
+    material: str
+    quantity: int
+    status: str
+
+app = FastAPI(
+    title="Enterprise Data API",
+    description="API for enterprise data and supply chain operations",
+    version="1.0.0",
+)
+
+# Mock data: simulated SAP sales orders
+sales_orders = [
+    {
+        "sales_order": "0001200350",
+        "customer": "Customer A",
+        "material": "DG-1001",
+        "quantity": 25,
+        "status": "Delivered",
+    },
+    {
+        "sales_order": "0001200351",
+        "customer": "Customer B",
+        "material": "HB-2002",
+        "quantity": 10,
+        "status": "Open",
+    },
+    {
+        "sales_order": "0001200352",
+        "customer": "Customer C",
+        "material": "JB-3003",
+        "quantity": 50,
+        "status": "In Process",
+    },
+]
+
+
+@app.get("/")
+def root():
+    return {
+        "message": "Enterprise Data API is running",
+        "status": "success",
+    }
+
+
+@app.get("/sales-orders", response_model=list[SalesOrder])
+def get_sales_orders():
+    return sales_orders
+
+@app.get("/sales-orders/{sales_order}", response_model=SalesOrder)
+def get_sales_order(sales_order: str):
+    for order in sales_orders:
+        if order["sales_order"] == sales_order:
+            return order
+
+    raise HTTPException(
+        status_code=404,
+        detail=f"Sales order {sales_order} not found",
+    )
