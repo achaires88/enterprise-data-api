@@ -50,3 +50,18 @@ def test_filter_sales_orders_max_quantity():
     response = client.get("/sales-orders/filter?min_quantity=1000001")
 
     assert response.status_code == 422
+
+def test_request_tracking_headers():
+    response = client.get("/")
+
+    assert response.status_code == 200
+    assert "X-Request-ID" in response.headers
+    assert "X-Process-Time" in response.headers
+
+
+def test_request_tracking_process_time_is_numeric():
+    response = client.get("/")
+
+    process_time = response.headers["X-Process-Time"]
+
+    assert float(process_time) >= 0
