@@ -51,7 +51,12 @@ def root():
     }
 
 
-@app.get("/sales-orders", response_model=list[SalesOrder])
+@app.get(
+    "/sales-orders",
+    response_model=list[SalesOrder],
+    summary="Get all sales orders",
+    description="Retrieve all sales orders from the enterprise data API.",
+)
 def get_sales_orders():
     return sales_orders
 
