@@ -44,3 +44,8 @@ def test_filter_sales_orders_invalid_quantity():
     response = client.get("/sales-orders/filter?min_quantity=0")
 
     assert response.status_code == 422
+
+def test_filter_sales_orders_max_quantity():
+    response = client.get("/sales-orders/filter?min_quantity=1000001")
+
+    assert response.status_code == 422

@@ -59,7 +59,7 @@ def get_sales_orders():
 # IMPORTANT: This route must be before /sales-orders/{sales_order}
 @app.get("/sales-orders/filter", response_model=list[SalesOrder])
 def filter_sales_orders(
-    min_quantity: int = Query(10, ge=1),
+    min_quantity: int = Query(10, ge=1, le=1000000),
 ):
     filtered_orders = [
         order
