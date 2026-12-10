@@ -4,6 +4,8 @@ from pydantic import BaseModel, Field
 from settings import settings
 from exceptions import SalesOrderNotFoundError
 from starlette.responses import JSONResponse
+import logging
+from logging_config import setup_logging
 
 
 class SalesOrder(BaseModel):
@@ -14,11 +16,18 @@ class SalesOrder(BaseModel):
     status: str = Field(min_length=1, max_length=30)
 
 
+setup_logging()
+
+logger = logging.getLogger(__name__)
+
 app = FastAPI(
     title=settings.app_name,
     description="API for enterprise data and supply chain operations",
     version="1.0.0",
 )
+
+logger.info("Enterprise Data API initialized")
+
 
 @app.exception_handler(SalesOrderNotFoundError)
 async def sales_order_not_found_handler(request, exc):
@@ -26,6 +35,7 @@ async def sales_order_not_found_handler(request, exc):
         status_code=404,
         content={"detail": exc.message},
     )
+
 
 sales_orders = [
     {
@@ -67,6 +77,7 @@ def root():
     description="Retrieve all sales orders from the enterprise data API.",
 )
 def get_sales_orders():
+    logger.info("Retrieving all sales orders")
     return sales_orders
 
 
@@ -75,6 +86,8 @@ def get_sales_orders():
 def filter_sales_orders(
     min_quantity: int = Query(10, ge=1, le=1000000),
 ):
+    logger.info("Filtering sales orders with min_quantity=%s", min_quantity)
+
     filtered_orders = [
         order
         for order in sales_orders
@@ -89,9 +102,13 @@ def filter_sales_orders(
     response_model=SalesOrder,
     responses={404: {"description": "Sales order not found"}},
 )
+
 def get_sales_order(sales_order: str):
+    logger.info("Retrieving sales order: %s", sales_order)
+
     for order in sales_orders:
         if order["sales_order"] == sales_order:
             return order
 
+    logger.warning("Sales order not found: %s", sales_order)
     raise SalesOrderNotFoundError(sales_order)
