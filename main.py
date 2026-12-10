@@ -73,6 +73,7 @@ def filter_sales_orders(
 @app.get(
     "/sales-orders/{sales_order}",
     response_model=SalesOrder,
+    responses={404: {"description": "Sales order not found"}},
 )
 def get_sales_order(sales_order: str):
     for order in sales_orders:
