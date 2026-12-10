@@ -1,6 +1,7 @@
 
 from fastapi import FastAPI, HTTPException, Query
 from pydantic import BaseModel, Field
+from settings import settings
 
 
 class SalesOrder(BaseModel):
@@ -12,11 +13,10 @@ class SalesOrder(BaseModel):
 
 
 app = FastAPI(
-    title="Enterprise Data API",
+    title=settings.app_name,
     description="API for enterprise data and supply chain operations",
     version="1.0.0",
 )
-
 
 sales_orders = [
     {
