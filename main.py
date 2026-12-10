@@ -1,14 +1,14 @@
 
 from fastapi import FastAPI, HTTPException, Query
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 
 class SalesOrder(BaseModel):
-    sales_order: str
-    customer: str
-    material: str
-    quantity: int
-    status: str
+    sales_order: str = Field(min_length=10, max_length=10)
+    customer: str = Field(min_length=1, max_length=100)
+    material: str = Field(min_length=1, max_length=20)
+    quantity: int = Field(ge=1)
+    status: str = Field(min_length=1, max_length=30)
 
 
 app = FastAPI(
