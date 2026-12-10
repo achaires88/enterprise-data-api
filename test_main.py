@@ -25,12 +25,13 @@ def test_get_sales_order():
     assert response.status_code == 200
     assert response.json()["sales_order"] == "0001200350"
 
-
 def test_sales_order_not_found():
     response = client.get("/sales-orders/9999999999")
 
     assert response.status_code == 404
-    assert response.json()["detail"] == "Sales order 9999999999 not found"
+    assert response.json() == {
+        "detail": "Sales order 9999999999 not found"
+    }
 
 
 def test_filter_sales_orders():

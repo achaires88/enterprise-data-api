@@ -2,6 +2,8 @@
 from fastapi import FastAPI, HTTPException, Query
 from pydantic import BaseModel, Field
 from settings import settings
+from exceptions import SalesOrderNotFoundError
+from starlette.responses import JSONResponse
 
 
 class SalesOrder(BaseModel):
@@ -17,6 +19,13 @@ app = FastAPI(
     description="API for enterprise data and supply chain operations",
     version="1.0.0",
 )
+
+@app.exception_handler(SalesOrderNotFoundError)
+async def sales_order_not_found_handler(request, exc):
+    return JSONResponse(
+        status_code=404,
+        content={"detail": exc.message},
+    )
 
 sales_orders = [
     {
@@ -85,7 +94,4 @@ def get_sales_order(sales_order: str):
         if order["sales_order"] == sales_order:
             return order
 
-    raise HTTPException(
-        status_code=404,
-        detail=f"Sales order {sales_order} not found",
-    )
+    raise SalesOrderNotFoundError(sales_order)
