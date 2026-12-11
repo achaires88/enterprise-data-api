@@ -8,6 +8,8 @@ import logging
 from logging_config import setup_logging
 import time
 import uuid
+from security import get_api_key
+from fastapi import Depends
 
 
 class SalesOrder(BaseModel):
@@ -99,7 +101,7 @@ def root():
     summary="Get all sales orders",
     description="Retrieve all sales orders from the enterprise data API.",
 )
-def get_sales_orders():
+def get_sales_orders(api_key: str = Depends(get_api_key)):
     logger.info("Retrieving all sales orders")
     return sales_orders
 

@@ -1,5 +1,7 @@
 from fastapi.testclient import TestClient
 from main import app
+from settings import settings
+
 
 client = TestClient(app)
 
@@ -14,7 +16,10 @@ def test_root():
     }
 
 def test_get_sales_orders():
-    response = client.get("/sales-orders")
+    response = client.get(
+        "/sales-orders",
+        headers={"X-API-Key": settings.api_key},
+    )
 
     assert response.status_code == 200
     assert len(response.json()) == 3
@@ -65,3 +70,22 @@ def test_request_tracking_process_time_is_numeric():
     process_time = response.headers["X-Process-Time"]
 
     assert float(process_time) >= 0
+
+def test_get_sales_orders_invalid_api_key():
+    response = client.get(
+        "/sales-orders",
+        headers={"X-API-Key": "invalid-api-key"},
+    )
+
+    assert response.status_code == 401
+    assert response.json() == {
+        "detail": "Invalid or missing API Key"
+    }
+
+def test_get_sales_orders_missing_api_key():
+    response = client.get("/sales-orders")
+
+    assert response.status_code == 401
+    assert response.json() == {
+        "detail": "Invalid or missing API Key"
+    }
