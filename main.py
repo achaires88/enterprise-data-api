@@ -139,7 +139,18 @@ def get_sales_orders(
 
 
 # IMPORTANT: This route must be before /sales-orders/{sales_order}
-@app.get("/sales-orders/filter", response_model=list[SalesOrder])
+@app.get(
+    "/sales-orders/filter",
+    response_model=list[SalesOrder],
+    summary="Filter sales orders by minimum quantity",
+    description=(
+        "Retrieve sales orders whose quantity is greater than "
+        "or equal to the specified minimum quantity."
+    ),
+    responses={
+        401: {"description": "Invalid or missing API Key"},
+    },
+)
 def filter_sales_orders(
     min_quantity: int = Query(10, ge=1, le=1000000),
     api_key: str = Depends(get_api_key),
