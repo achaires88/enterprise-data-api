@@ -73,6 +73,18 @@ async def sales_order_not_found_handler(request, exc):
         content={"detail": exc.message},
     )
 
+@app.exception_handler(Exception)
+async def general_exception_handler(request, exc):
+    logger.exception(
+        "Unexpected error | method=%s | path=%s",
+        request.method,
+        request.url.path,
+    )
+
+    return JSONResponse(
+        status_code=500,
+        content={"detail": "Internal server error"},
+    )
 
 sales_orders = [
     {

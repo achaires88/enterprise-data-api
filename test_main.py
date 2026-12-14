@@ -127,3 +127,35 @@ def test_get_sales_orders_rate_limit():
 
     finally:
         limiter.reset()
+
+def test_unexpected_error_returns_generic_500():
+    from fastapi import Request
+
+    async def trigger_error(request: Request):
+        raise RuntimeError("Sensitive internal detail")
+
+    app.add_api_route(
+        "/test-unexpected-error",
+        trigger_error,
+        methods=["GET"],
+    )
+
+    test_client = TestClient(
+        app,
+        raise_server_exceptions=False,
+    )
+
+    try:
+        response = test_client.get("/test-unexpected-error")
+    finally:
+        app.router.routes = [
+            route
+            for route in app.router.routes
+            if getattr(route, "path", None) != "/test-unexpected-error"
+        ]
+
+    assert response.status_code == 500
+    assert response.json() == {
+        "detail": "Internal server error"
+    }
+    assert "Sensitive internal detail" not in response.text
