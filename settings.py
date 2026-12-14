@@ -1,4 +1,5 @@
 from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic import model_validator
 
 
 class Settings(BaseSettings):
@@ -10,6 +11,13 @@ class Settings(BaseSettings):
     app_name: str = "Enterprise Data API"
     environment: str = "development"
     api_key: str = ""
+
+    @model_validator(mode="after")
+    def validate_production_settings(self):
+        if self.environment.lower() == "production" and not self.api_key.strip():
+            raise ValueError("API_KEY is required in production")
+
+        return self
 
 
 settings = Settings()
