@@ -4,6 +4,7 @@ from settings import settings
 
 api_key_header = APIKeyHeader(
     name="X-API-Key",
+    description="API key required to access protected sales order endpoints.",
     auto_error=False,
 )
 

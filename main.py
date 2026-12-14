@@ -124,6 +124,10 @@ def root():
     response_model=list[SalesOrder],
     summary="Get all sales orders",
     description="Retrieve all sales orders from the enterprise data API.",
+    responses={
+        401: {"description": "Invalid or missing API Key"},
+        429: {"description": "Rate limit exceeded"},
+    },
 )
 @limiter.limit("5/minute")
 def get_sales_orders(
