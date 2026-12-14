@@ -89,3 +89,26 @@ def test_get_sales_orders_missing_api_key():
     assert response.json() == {
         "detail": "Invalid or missing API Key"
     }
+
+def test_get_sales_orders_rate_limit():
+    from rate_limiter import limiter
+
+    limiter.reset()
+
+    try:
+        for _ in range(5):
+            response = client.get(
+                "/sales-orders",
+                headers={"X-API-Key": settings.api_key},
+            )
+            assert response.status_code == 200
+
+        response = client.get(
+            "/sales-orders",
+            headers={"X-API-Key": settings.api_key},
+        )
+
+        assert response.status_code == 429
+
+    finally:
+        limiter.reset()

@@ -10,6 +10,8 @@ import time
 import uuid
 from security import get_api_key
 from fastapi import Depends
+from rate_limiter import limiter
+from fastapi import Request
 
 
 class SalesOrder(BaseModel):
@@ -27,6 +29,16 @@ app = FastAPI(
     title=settings.app_name,
     description="API for enterprise data and supply chain operations",
     version="1.0.0",
+)
+
+app.state.limiter = limiter
+
+from slowapi.errors import RateLimitExceeded
+from slowapi import _rate_limit_exceeded_handler
+
+app.add_exception_handler(
+    RateLimitExceeded,
+    _rate_limit_exceeded_handler,
 )
 
 logger.info("Enterprise Data API initialized")
@@ -101,7 +113,11 @@ def root():
     summary="Get all sales orders",
     description="Retrieve all sales orders from the enterprise data API.",
 )
-def get_sales_orders(api_key: str = Depends(get_api_key)):
+@limiter.limit("5/minute")
+def get_sales_orders(
+    request: Request,
+    api_key: str = Depends(get_api_key),
+):
     logger.info("Retrieving all sales orders")
     return sales_orders
 
