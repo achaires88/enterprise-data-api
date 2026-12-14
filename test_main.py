@@ -25,13 +25,19 @@ def test_get_sales_orders():
     assert len(response.json()) == 3
 
 def test_get_sales_order():
-    response = client.get("/sales-orders/0001200350")
+    response = client.get(
+        "/sales-orders/0001200350",
+        headers={"X-API-Key": settings.api_key},
+    )
 
     assert response.status_code == 200
     assert response.json()["sales_order"] == "0001200350"
 
 def test_sales_order_not_found():
-    response = client.get("/sales-orders/9999999999")
+    response = client.get(
+        "/sales-orders/9999999999",
+        headers={"X-API-Key": settings.api_key},
+    )
 
     assert response.status_code == 404
     assert response.json() == {
@@ -40,19 +46,28 @@ def test_sales_order_not_found():
 
 
 def test_filter_sales_orders():
-    response = client.get("/sales-orders/filter?min_quantity=25")
+    response = client.get(
+        "/sales-orders/filter?min_quantity=25",
+        headers={"X-API-Key": settings.api_key},
+    )
 
     assert response.status_code == 200
     assert len(response.json()) == 2
 
 
 def test_filter_sales_orders_invalid_quantity():
-    response = client.get("/sales-orders/filter?min_quantity=0")
+    response = client.get(
+        "/sales-orders/filter?min_quantity=0",
+        headers={"X-API-Key": settings.api_key},
+    )
 
     assert response.status_code == 422
 
 def test_filter_sales_orders_max_quantity():
-    response = client.get("/sales-orders/filter?min_quantity=1000001")
+    response = client.get(
+        "/sales-orders/filter?min_quantity=1000001",
+        headers={"X-API-Key": settings.api_key},
+    )
 
     assert response.status_code == 422
 

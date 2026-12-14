@@ -126,6 +126,7 @@ def get_sales_orders(
 @app.get("/sales-orders/filter", response_model=list[SalesOrder])
 def filter_sales_orders(
     min_quantity: int = Query(10, ge=1, le=1000000),
+    api_key: str = Depends(get_api_key),
 ):
     logger.info("Filtering sales orders with min_quantity=%s", min_quantity)
 
@@ -144,7 +145,10 @@ def filter_sales_orders(
     responses={404: {"description": "Sales order not found"}},
 )
 
-def get_sales_order(sales_order: str):
+def get_sales_order(
+    sales_order: str,
+    api_key: str = Depends(get_api_key),
+):
     logger.info("Retrieving sales order: %s", sales_order)
 
     for order in sales_orders:
