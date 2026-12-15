@@ -9,6 +9,14 @@ class FakeLLMProvider:
 
 
 def test_service_generates_response(monkeypatch):
+    class FakeLLMProvider:
+        def generate_response(self, prompt: str) -> str:
+            assert "enterprise AI assistant" in prompt
+            assert "Hello AI" in prompt
+            assert "Do not invent facts or business data" in prompt
+
+            return "Generated test response"
+
     monkeypatch.setattr(
         "llm.service.get_llm_provider",
         lambda: FakeLLMProvider(),
@@ -18,7 +26,7 @@ def test_service_generates_response(monkeypatch):
 
     response = service.generate_response("Hello AI")
 
-    assert response == "Generated response for: Hello AI"
+    assert response == "Generated test response"
 
 
 def test_service_rejects_empty_prompt(monkeypatch):

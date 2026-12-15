@@ -1,4 +1,5 @@
 from llm.factory import get_llm_provider
+from llm.prompts.templates import build_prompt
 
 
 class LLMService:
@@ -13,4 +14,8 @@ class LLMService:
         if not prompt.strip():
             raise ValueError("Prompt cannot be empty")
 
-        return self.provider.generate_response(prompt)
+        formatted_prompt = build_prompt(
+            user_input=prompt,
+        )
+
+        return self.provider.generate_response(formatted_prompt)
