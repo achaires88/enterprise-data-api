@@ -12,6 +12,12 @@ class Settings(BaseSettings):
     environment: str = "development"
     api_key: str = ""
 
+    # LLM configuration
+    llm_provider: str = "openai"
+    llm_model: str = "gpt-4.1-mini"
+    openai_api_key: str = ""
+    ollama_base_url: str = "http://localhost:11434"
+
     @model_validator(mode="after")
     def validate_production_settings(self):
         if self.environment.lower() == "production" and not self.api_key.strip():

@@ -12,6 +12,7 @@ from security import get_api_key
 from fastapi import Depends
 from rate_limiter import limiter
 from fastapi import Request
+from llm.router import router as llm_router
 
 
 class SalesOrder(BaseModel):
@@ -30,6 +31,8 @@ app = FastAPI(
     description="API for enterprise data and supply chain operations",
     version="1.0.0",
 )
+
+app.include_router(llm_router)
 
 app.state.limiter = limiter
 
