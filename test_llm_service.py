@@ -10,10 +10,14 @@ class FakeLLMProvider:
 
 def test_service_generates_response(monkeypatch):
     class FakeLLMProvider:
-        def generate_response(self, prompt: str) -> str:
-            assert "enterprise AI assistant" in prompt
-            assert "Hello AI" in prompt
-            assert "Do not invent facts or business data" in prompt
+        def generate_response(
+            self,
+            system_prompt: str,
+            user_prompt: str,
+        ) -> str:
+            assert "enterprise AI assistant" in system_prompt
+            assert "Do not invent facts or business data" in system_prompt
+            assert user_prompt == "Hello AI"
 
             return "Generated test response"
 

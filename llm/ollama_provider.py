@@ -16,11 +16,16 @@ class OllamaProvider(LLMProvider):
         )
         self.model = model
 
-    def generate_response(self, prompt: str) -> str:
+    def generate_response(
+        self,
+        system_prompt: str,
+        user_prompt: str,
+    ) -> str:
         response = self.client.chat.completions.create(
             model=self.model,
             messages=[
-                {"role": "user", "content": prompt}
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": user_prompt},
             ],
         )
 
